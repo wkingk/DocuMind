@@ -111,19 +111,6 @@ Start the CLI:
 python cli.py
 ```
 
-Example queries:
-
-```
-🤖 DocuMind - Intelligent Document Assistant
-============================================
-
-❓ What is the vacation period for Wang Kai?
-📝 Wang Kai's vacation period is from August 11, 2025 to August 15, 2025.
-
-❓ Who is the manager of Wang Kai?
-📝 Wang Kai's manager is Luke.
-```
-
 ## 📁 Project Structure
 
 ```
