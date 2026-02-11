@@ -75,9 +75,13 @@ class KeywordRAGSystem:
                 )
                 
                 result = self.generator(state)
-                answer = result.get("answer", "").strip()
+                answer = result.get("answer", "")
                 
-                if answer and not answer.startswith("["):
+                # 如果answer是None或空，使用fallback
+                if answer is None or (isinstance(answer, str) and not answer.strip()):
+                    return self._fallback_generate(question, context_docs, context)
+                
+                if isinstance(answer, str) and not answer.startswith("["):
                     return answer
                 else:
                     # LLM返回错误或空，使用备用方案

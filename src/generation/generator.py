@@ -77,21 +77,21 @@ class SmartGenerator:
             except Exception as e:
                 print(f"⚠️  OpenAI 初始化失败: {e}")
 
-        # 3. 尝试智谱AI
-        zhipu_key = os.getenv("ZHIPUAI_API_KEY")
-        if zhipu_key:
-            try:
-                from langchain_community.chat_models import ChatZhipuAI
-                os.environ["ZHIPUAI_API_KEY"] = zhipu_key
-                self.llm = ChatZhipuAI(
-                    model="glm-4",
-                    temperature=self.temperature
-                )
-                self.model_name = "glm-4"
-                print("✅ 使用智谱AI GLM-4 模型")
-                return
-            except Exception as e:
-                print(f"⚠️  智谱AI 初始化失败: {e}")
+        # 3. 尝试智谱AI (暂时禁用，因为有超时问题)
+        # zhipu_key = os.getenv("ZHIPUAI_API_KEY")
+        # if zhipu_key:
+        #     try:
+        #         from langchain_community.chat_models import ChatZhipuAI
+        #         os.environ["ZHIPUAI_API_KEY"] = zhipu_key
+        #         self.llm = ChatZhipuAI(
+        #             model="glm-4",
+        #             temperature=self.temperature
+        #         )
+        #         self.model_name = "glm-4"
+        #         print("✅ 使用智谱AI GLM-4 模型")
+        #         return
+        #     except Exception as e:
+        #         print(f"⚠️  智谱AI 初始化失败: {e}")
 
         # 4. 使用HuggingFace（免费但较慢）
         self.model_name = "HuggingFace-Free"
@@ -138,34 +138,41 @@ class SmartGenerator:
         return "[未知错误]"
 
     def generate(self, question: str, context: str) -> str:
-        """生成答案"""
+        """生成答案 - 如果没有可用LLM，返回None让上层使用fallback"""
+        if not self.llm:
+            # 没有可用LLM，返回None
+            return None
+            
         prompt = SYSTEM_PROMPT.format(context=context, question=question)
         
-        if self.llm:
-            # 使用LangChain LLM
-            try:
-                from langchain_core.messages import HumanMessage, SystemMessage
+        # 使用LangChain LLM
+        try:
+            from langchain_core.messages import HumanMessage, SystemMessage
+            import concurrent.futures
+            
+            # 判断是否是Chat模型（需要消息列表格式）
+            messages = [
+                SystemMessage(content="你是一个智能文档问答助手。"),
+                HumanMessage(content=prompt)
+            ]
+            
+            # 使用线程池添加超时处理
+            with concurrent.futures.ThreadPoolExecutor() as executor:
+                future = executor.submit(self.llm.invoke, messages)
+                try:
+                    response = future.result(timeout=30)  # 30秒超时
+                    if hasattr(response, 'content'):
+                        result = str(response.content)
+                    else:
+                        result = str(response)
+                    return result if result else None
+                except concurrent.futures.TimeoutError:
+                    print("⚠️  LLM调用超时(30秒)")
+                    return None
                 
-                # 判断是否是Chat模型（需要消息列表格式）
-                messages = [
-                    SystemMessage(content="你是一个智能文档问答助手。"),
-                    HumanMessage(content=prompt)
-                ]
-                
-                response = self.llm.invoke(messages)
-                if hasattr(response, 'content'):
-                    result = str(response.content)
-                else:
-                    result = str(response)
-                return result if result else "[生成失败，请重试]"
-            except Exception as e:
-                print(f"⚠️  LLM调用失败: {e}，切换到HuggingFace")
-                result = self._query_huggingface(prompt)
-                return result if result else "[生成失败，请重试]"
-        else:
-            # 使用HuggingFace
-            result = self._query_huggingface(prompt)
-            return result if result else "[生成失败，请重试]"
+        except Exception as e:
+            print(f"⚠️  LLM调用失败: {e}")
+            return None
 
     def __call__(self, state: GenerationState) -> GenerationState:
         """根据问题和上下文生成回答"""

@@ -17,6 +17,14 @@ openpyxl>=3.1.0          # Excel文档解析
 # FTP服务器依赖
 pyftpdlib>=1.5.0,<2.0    # FTP服务器
 
+# LLM API依赖（可选，根据你的配置选择安装）
+dashscope>=1.13.0        # 阿里云通义千问 (可选)
+zhipuai>=2.0.0           # 智谱AI GLM (可选)
+# openai>=1.0.0          # OpenAI GPT (如果要用OpenAI，取消注释)
+
+# HTTP请求
+requests>=2.28.0         # API调用
+
 # 其他必要依赖（会自动安装）
 # langchain-text-splitters
 # langgraph-checkpoint
