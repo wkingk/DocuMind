@@ -35,13 +35,13 @@ An intelligent document Q&A system based on LangGraph and LLM. Supports multiple
 
 ```bash
 git clone https://github.com/yourusername/documind.git
-cd documind/rag_system
+cd documind
 ```
 
 2. **Create virtual environment**
 
 ```bash
-python3 -m venv myenv
+python3.12 -m venv myenv
 source myenv/bin/activate  # Linux/Mac
 # or: myenv\Scripts\activate  # Windows
 ```
