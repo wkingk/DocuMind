@@ -21,55 +21,20 @@ from pathlib import Path
 project_root = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, project_root)
 
-from langchain_core.documents import Document
 from keyword_rag import KeywordRAGSystem
 from src.retrieval.vector_store import VectorStoreManager
 from src.config import VECTOR_STORE_PATH
-from src.document_parser import get_parser_factory
 
 
 class RAGCLI:
     """RAG系统交互式终端"""
 
-    def __init__(self, data_dir: str = "data"):
-        self.data_dir = Path(data_dir)
+    def __init__(self):
         self.rag = KeywordRAGSystem()
         self.document_count = 0
         self.query_count = 0
         self.start_time = time.time()
         self.vector_manager = VectorStoreManager(persist_directory=VECTOR_STORE_PATH)
-        self.parser_factory = get_parser_factory()
-
-    def load_documents(self) -> int:
-        """从data目录加载文档 - 支持多种格式"""
-        documents = []
-
-        if not self.data_dir.exists():
-            print(f"⚠️  目录不存在: {self.data_dir}")
-            return 0
-
-        # 获取所有支持的文件格式
-        extensions = self.parser_factory.get_supported_extensions()
-
-        for file_path in self.data_dir.rglob('*'):
-            if file_path.is_file() and file_path.suffix.lower() in extensions:
-                try:
-                    # 使用文档解析器加载
-                    doc = self.parser_factory.parse_document(file_path)
-                    if doc:
-                        # 更新元数据
-                        doc.metadata["source"] = str(file_path.relative_to(self.data_dir))
-                        documents.append(doc)
-                        print(f"  ✓ 加载: {file_path.name}")
-                except Exception as e:
-                    print(f"  ✗ 错误: {file_path.name} - {e}")
-
-        # 初始化RAG系统
-        self.rag = KeywordRAGSystem()
-        self.rag.add_documents(documents)
-        self.document_count = len(documents)
-
-        return len(documents)
 
     def load_from_vector_store(self) -> int:
         """从向量数据库加载文档"""
@@ -134,9 +99,9 @@ class RAGCLI:
   系统会检索相关文档并生成回答
 
 提示:
-  • 可以问关于data目录下文档的问题
-  • 问题越具体，回答越准确
-  • 使用Ctrl+C可随时中断
+   • 可以通过FTP上传文档到系统
+   • 问题越具体，回答越准确
+   • 使用Ctrl+C可随时中断
 """)
 
     def process_query(self, query: str) -> bool:
@@ -248,27 +213,15 @@ class RAGCLI:
 def main():
     """主函数"""
     from src.config import VECTOR_STORE_PATH
-    import argparse
-
-    parser = argparse.ArgumentParser(description="RAG系统交互式终端")
-    parser.add_argument(
-        '--data-dir', '-d',
-        default='data',
-        help='文档目录路径 (默认: data)'
-    )
-
-    args = parser.parse_args()
-
-    data_dir = args.data_dir
 
     if not Path(VECTOR_STORE_PATH).exists():
         print(f"❌ 向量数据库不存在: {VECTOR_STORE_PATH}")
-        print("请先执行 ingest_documents.py 脚本将文档存入向量数据库")
+        print("请先通过FTP上传文档或手动将文档放入向量数据库")
         print("示例:")
-        print("  python ingest_documents.py")
+        print("  python start_ftp_server.py  # 启动FTP服务器上传文档")
         sys.exit(1)
 
-    cli = RAGCLI(data_dir=data_dir)
+    cli = RAGCLI()
     cli.run()
 
 

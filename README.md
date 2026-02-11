@@ -69,22 +69,7 @@ ZHIPUAI_API_KEY=your-zhipu-api-key
 
 ### Usage
 
-#### Method 1: Local Document Ingestion
-
-Place documents in the `data/` directory:
-
-```bash
-cp /path/to/your/document.pdf data/
-cp /path/to/your/report.docx data/
-```
-
-Ingest documents:
-
-```bash
-python ingest_documents.py
-```
-
-#### Method 2: FTP Remote Upload
+#### Document Upload via FTP
 
 Start the FTP server:
 
@@ -117,10 +102,8 @@ python cli.py
 documind/
 ├── rag_system/
 │   ├── cli.py                    # Interactive CLI
-│   ├── ingest_documents.py       # Document ingestion
 │   ├── start_ftp_server.py       # FTP server launcher
 │   ├── keyword_rag.py            # RAG system core
-│   ├── data/                     # Local documents directory
 │   ├── ftp_uploads/              # FTP upload directory
 │   │   ├── documents/           # Pending processing
 │   │   └── processed/           # Processed files
