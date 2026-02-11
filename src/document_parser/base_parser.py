@@ -1,4 +1,4 @@
-"""文档解析器基类 - 定义通用接口"""
+"""Document Parser Base Class - Defines Common Interface"""
 from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Optional
@@ -6,44 +6,44 @@ from langchain_core.documents import Document
 
 
 class BaseDocumentParser(ABC):
-    """文档解析器基类"""
+    """Document Parser Base Class"""
 
     @abstractmethod
     def parse(self, file_path: Path) -> Optional[Document]:
         """
-        解析文档文件
+        Parse document file
 
         Args:
-            file_path: 文档文件路径
+            file_path: Path to the document file
 
         Returns:
-            Document: LangChain Document对象，解析失败返回None
+            Document: LangChain Document object, returns None if parsing fails
         """
         pass
 
     @abstractmethod
     def can_parse(self, file_path: Path) -> bool:
         """
-        检查是否能解析该文件
+        Check if this parser can handle the file
 
         Args:
-            file_path: 文档文件路径
+            file_path: Path to the document file
 
         Returns:
-            bool: 是否能解析
+            bool: Whether this parser can handle the file
         """
         pass
 
     def _create_metadata(self, file_path: Path, extra_metadata: dict = None) -> dict:
         """
-        创建文档元数据
+        Create document metadata
 
         Args:
-            file_path: 文件路径
-            extra_metadata: 额外元数据
+            file_path: Path to the file
+            extra_metadata: Additional metadata
 
         Returns:
-            dict: 元数据字典
+            dict: Metadata dictionary
         """
         from datetime import datetime
 

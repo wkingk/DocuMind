@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-RAG系统交互式终端界面
+RAG System Interactive CLI
 
-支持命令:
-  /help        - 显示帮助信息
-  /reload      - 重新加载文档
-  /exit        - 退出程序
-  /status      - 显示当前状态
-  /stats       - 显示文档统计
+Supported Commands:
+  /help        - Show help information
+  /reload      - Reload documents
+  /exit        - Exit program
+  /status      - Show current status
+  /stats       - Show document statistics
 
-直接输入问题即可查询
+Type your question directly to query
 """
 
 import os
@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-# 添加项目路径
+# Add project path
 project_root = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, project_root)
 
@@ -27,7 +27,7 @@ from src.config import VECTOR_STORE_PATH
 
 
 class RAGCLI:
-    """RAG系统交互式终端"""
+    """RAG System Interactive CLI"""
 
     def __init__(self):
         self.rag = KeywordRAGSystem()
@@ -37,7 +37,7 @@ class RAGCLI:
         self.vector_manager = VectorStoreManager(persist_directory=VECTOR_STORE_PATH)
 
     def load_from_vector_store(self) -> int:
-        """从向量数据库加载文档"""
+        """Load documents from vector store"""
         if not self.vector_manager:
             return 0
 
@@ -52,173 +52,173 @@ class RAGCLI:
                 self.rag = KeywordRAGSystem()
                 self.rag.add_documents(docs)
                 self.document_count = len(docs)
-                print(f"  ✓ 从向量数据库加载: {len(docs)} 篇文档")
+                print(f"  ✓ Loaded {len(docs)} documents from vector store")
             else:
-                print("  ⚠️  向量数据库为空")
+                print("  ⚠️  Vector store is empty")
                 self.document_count = 0
             return self.document_count
         except Exception as e:
-            print(f"  ✗ 从向量数据库加载失败: {e}")
+            print(f"  ✗ Failed to load from vector store: {e}")
             return 0
 
     def print_banner(self):
-        """打印欢迎界面"""
+        """Print welcome banner"""
         print("\n" + "=" * 60)
-        print("  🤖 RAG智能助手 - 交互式终端")
+        print("  🤖 DocuMind - Intelligent Document Assistant")
         print("=" * 60)
         print()
 
     def print_status(self):
-        """打印当前状态"""
+        """Print current status"""
         uptime = int(time.time() - self.start_time)
         minutes, seconds = divmod(uptime, 60)
 
         print("\n" + "-" * 40)
-        print("📊 当前状态:")
-        print(f"  • 已加载文档: {self.document_count} 篇")
-        print(f"  • 已回答问题: {self.query_count} 个")
-        print(f"  • 运行时间: {minutes}分{seconds}秒")
+        print("📊 Current Status:")
+        print(f"  • Documents loaded: {self.document_count}")
+        print(f"  • Questions answered: {self.query_count}")
+        print(f"  • Uptime: {minutes}m {seconds}s")
         print("-" * 40)
 
     def print_help(self):
-        """打印帮助信息"""
+        """Print help information"""
         print("\n" + "=" * 50)
-        print("📖 帮助信息")
+        print("📖 Help Information")
         print("=" * 50)
         print("""
-命令:
-  /help, /h      - 显示此帮助信息
-  /reload, /r     - 重新加载文档
-  /status, /s     - 显示当前状态
-  /stats          - 显示文档统计
-  /clear, /c      - 清屏
-  /exit, /quit    - 退出程序
+Commands:
+  /help, /h      - Show this help message
+  /reload, /r    - Reload documents
+  /status, /s    - Show current status
+  /stats         - Show document statistics
+  /clear, /c     - Clear screen
+  /exit, /quit   - Exit program
 
-使用:
-  直接输入问题，按回车发送
-  系统会检索相关文档并生成回答
+Usage:
+  Type your question and press Enter
+  System will retrieve relevant documents and generate answer
 
-提示:
-   • 可以通过FTP上传文档到系统
-   • 问题越具体，回答越准确
-   • 使用Ctrl+C可随时中断
+Tips:
+   • Upload documents via FTP to the system
+   • More specific questions yield better answers
+   • Press Ctrl+C to interrupt at any time
 """)
 
     def process_query(self, query: str) -> bool:
-        """处理用户查询"""
+        """Process user query"""
         if not query.strip():
             return True
 
-        # 统计查询次数
+        # Count query
         self.query_count += 1
 
         print("\n" + "-" * 50)
-        print("🔍 检索中...")
+        print("🔍 Retrieving...")
         print("-" * 50)
 
         try:
             answer, docs = self.rag.query(query)
 
-            print(f"\n📝 回答:\n{answer}")
-            print(f"\n📚 参考文档 ({len(docs)} 篇):")
+            print(f"\n📝 Answer:\n{answer}")
+            print(f"\n📚 Reference Documents ({len(docs)}):")
 
             for i, doc in enumerate(docs, 1):
-                source = doc.metadata.get('source', '未知来源')
+                source = doc.metadata.get('source', 'Unknown source')
                 print(f"  {i}. {source}")
 
         except Exception as e:
-            print(f"\n❌ 错误: {e}")
+            print(f"\n❌ Error: {e}")
 
         return True
 
     def run(self):
-        """运行交互式终端"""
+        """Run interactive terminal"""
         self.print_banner()
 
-        # 加载文档
-        print("📂 正在加载文档...")
+        # Load documents
+        print("📂 Loading documents...")
 
         count = self.load_from_vector_store()
         if count == 0:
-            print("\n⚠️  向量数据库为空!")
-            print("📁 请先执行 ingest_documents.py 脚本将文档存入向量数据库")
-            print("示例:")
-            print("  python ingest_documents.py")
+            print("\n⚠️  Vector store is empty!")
+            print("📁 Please upload documents via FTP")
+            print("Example:")
+            print("  python start_ftp_server.py  # Start FTP server")
         else:
-            print(f"\n✅ 成功加载 {count} 篇文档")
+            print(f"\n✅ Successfully loaded {count} documents")
 
         print("\n" + "=" * 50)
-        print("💡 输入 /help 查看帮助")
+        print("💡 Type /help for help")
         print("=" * 50)
 
         try:
             while True:
                 try:
-                    # 显示提示符
+                    # Show prompt
                     query = input("\n❓ ").strip()
 
-                    # 处理命令
+                    # Process commands
                     if query.startswith('/'):
                         cmd = query.lower().split()[0]
 
                         if cmd in ['/exit', '/quit', '/q']:
-                            print("\n👋 再见！感谢使用RAG智能助手")
+                            print("\n👋 Goodbye! Thanks for using DocuMind")
                             break
 
                         elif cmd in ['/help', '/h']:
                             self.print_help()
 
                         elif cmd in ['/reload', '/r']:
-                            print("\n🔄 重新加载文档...")
+                            print("\n🔄 Reloading documents...")
                             count = self.load_from_vector_store()
                             if count > 0:
-                                print(f"\n✅ 成功加载 {count} 篇文档")
+                                print(f"\n✅ Successfully loaded {count} documents")
                             else:
-                                print("\n⚠️  向量数据库为空，请先执行 ingest_documents.py")
+                                print("\n⚠️  Vector store is empty")
 
                         elif cmd in ['/status', '/s']:
                             self.print_status()
 
                         elif cmd in ['/stats']:
                             if self.rag:
-                                print(f"\n📊 文档统计:")
-                                print(f"  • 总文档数: {self.document_count}")
-                                print(f"  • 总问题数: {self.query_count}")
+                                print(f"\n📊 Document Statistics:")
+                                print(f"  • Total documents: {self.document_count}")
+                                print(f"  • Total questions: {self.query_count}")
                             else:
-                                print("\n⚠️  尚未加载文档")
+                                print("\n⚠️  No documents loaded")
 
                         elif cmd in ['/clear', '/c']:
                             os.system('cls' if os.name == 'nt' else 'clear')
                             self.print_banner()
 
                         else:
-                            print(f"\n❓ 未知命令: {cmd}")
-                            print("   输入 /help 查看帮助")
+                            print(f"\n❓ Unknown command: {cmd}")
+                            print("   Type /help for help")
 
                     else:
                         self.process_query(query)
 
                 except KeyboardInterrupt:
-                    print("\n\n👋 检测到中断信号，正在退出...")
+                    print("\n\n👋 Interrupt signal detected, exiting...")
                     break
                 except EOFError:
-                    print("\n\n👋 检测到EOF，正在退出...")
+                    print("\n\n👋 EOF detected, exiting...")
                     break
 
         except Exception as e:
-            print(f"\n❌ 程序错误: {e}")
+            print(f"\n❌ Program error: {e}")
             raise
 
 
 def main():
-    """主函数"""
+    """Main function"""
     from src.config import VECTOR_STORE_PATH
 
     if not Path(VECTOR_STORE_PATH).exists():
-        print(f"❌ 向量数据库不存在: {VECTOR_STORE_PATH}")
-        print("请先通过FTP上传文档或手动将文档放入向量数据库")
-        print("示例:")
-        print("  python start_ftp_server.py  # 启动FTP服务器上传文档")
+        print(f"❌ Vector store does not exist: {VECTOR_STORE_PATH}")
+        print("Please upload documents via FTP first")
+        print("Example:")
+        print("  python start_ftp_server.py  # Start FTP server to upload documents")
         sys.exit(1)
 
     cli = RAGCLI()

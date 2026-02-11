@@ -1,9 +1,16 @@
 # DocuMind
 
-An intelligent document Q&A system based on LangGraph and LLM. Supports multiple document formats, FTP remote upload, and provides smart document understanding and question answering capabilities.
+<div align="center">
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![中文](https://img.shields.io/badge/中文-README-red.svg)](README_ZH.md)
+
+**🌍 Language: [English](README.md) | [中文](README_ZH.md)**
+
+</div>
+
+An intelligent document Q&A system based on LangGraph and LLM. Supports multiple document formats, FTP remote upload, and provides smart document understanding and question answering capabilities.
 
 ## ✨ Features
 
@@ -96,12 +103,26 @@ Start the CLI:
 python cli.py
 ```
 
+Example queries:
+
+```
+🤖 DocuMind - Intelligent Document Assistant
+============================================
+
+❓ What is the vacation period for Wang Kai?
+📝 Wang Kai's vacation period is from August 11, 2025 to August 15, 2025.
+
+❓ Who is the manager of Wang Kai?
+📝 Wang Kai's manager is Luke.
+```
+
 ## 📁 Project Structure
 
 ```
 documind/
 ├── rag_system/
-│   ├── cli.py                    # Interactive CLI
+│   ├── cli.py                    # Interactive CLI (English)
+│   ├── cli_zh.py                 # Interactive CLI (Chinese)
 │   ├── start_ftp_server.py       # FTP server launcher
 │   ├── keyword_rag.py            # RAG system core
 │   ├── ftp_uploads/              # FTP upload directory
@@ -120,7 +141,9 @@ documind/
 │   ├── vector_store/            # Vector database storage
 │   ├── requirements.txt
 │   └── .env.example             # Environment variables template
-└── README.md
+├── README.md                     # English README
+├── README_ZH.md                  # Chinese README
+└── LICENSE
 ```
 
 ## 🔧 Configuration
@@ -187,9 +210,8 @@ User Query → Document Retrieval → LLM Generation → Answer
 ```
 
 **Workflow:**
-1. **Document Ingestion**: Parse documents → Extract text → Store in vector database
+1. **Document Upload**: Upload via FTP → Auto-parse → Store in vector database
 2. **Query Processing**: User question → Retrieve relevant documents → Generate answer
-3. **FTP Upload**: Remote file upload → Auto-parse → Incremental indexing
 
 ## 🤝 Contributing
 
